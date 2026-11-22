@@ -11,8 +11,10 @@
     "license": "LGPL-3",
     "maintainers": ["simahawk"],
     "depends": [
+        "edi_component_oca",
         "edi_core_oca",
         "stock",
+        "uom_unece",
     ],
     "data": [
         "views/edi_backend_type_views.xml",
