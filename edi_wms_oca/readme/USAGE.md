@@ -6,3 +6,7 @@
 
 Developers can override `edi.backend._compute_wms_enabled()` to enable
 the WMS features on other conditions.
+
+To let a WMS call Odoo's endpoints, give its API key the *WMS* group
+(*Settings > Technical > Auth API Keys*) and restrict the endpoints to
+that group.
