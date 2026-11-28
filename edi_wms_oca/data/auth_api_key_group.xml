@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+-->
+<odoo noupdate="1">
+    <!-- Group of the API keys a WMS uses to call the endpoints of Odoo -->
+    <record id="api_key_group_wms" model="auth.api.key.group">
+        <field name="name">WMS</field>
+        <field name="code">wms</field>
+    </record>
+</odoo>
