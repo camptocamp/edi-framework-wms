@@ -11,7 +11,7 @@ class ProductPackaging(models.Model):
 
     wms_ready_sync = fields.Boolean(
         string="WMS Ready",
-        compute="_compute_wms_ready_sync",
+        compute="_compute_edi_wms_ready_sync",
         store=True,
         help="Checked automatically when all required fields for the WMS are filled.",
     )
@@ -44,7 +44,7 @@ class ProductPackaging(models.Model):
         return missing_fields
 
     @api.depends(lambda self: list(self._edi_wms_required_fields()))
-    def _compute_wms_ready_sync(self):
+    def _compute_edi_wms_ready_sync(self):
         """Flag the packagings with all the fields the WMS requires."""
         required = self._edi_wms_required_fields()
         for packaging in self:

@@ -240,7 +240,7 @@ class ProductProduct(models.Model):
         return self._edi_create_exchange_record(exchange_type)
 
     @api.constrains(lambda self: list(self._edi_wms_product_export_only_once_fields()))
-    def _check_wms_exported_only_once_fields(self):
+    def _edi_wms_check_exported_only_once_fields(self):
         """Refuse to change the only-once fields of a product already exported."""
         for product in self:
             if product.edi_payload_get_output():
