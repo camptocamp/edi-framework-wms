@@ -28,7 +28,7 @@ class StockPicking(models.Model):
         customer return). A receipt due on an earlier day that was not
         exported yet is still exported.
         """
-        __, today_end = self._get_today_start_end(warehouse)
+        __, today_end = self._edi_wms_get_today_start_end(warehouse)
         return Domain.AND(
             [
                 [("picking_type_id", "in", picking_types.ids)],
