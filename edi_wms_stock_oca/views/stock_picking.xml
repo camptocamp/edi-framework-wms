@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="view_picking_form" model="ir.ui.view">
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form" />
+        <field name="arch" type="xml">
+            <group name="other_infos" position="before">
+                <group name="edi_infos" string="EDI Infos">
+                    <field name="wms_exported" groups="!base_edi.group_edi_manager" />
+                    <field
+                        name="wms_exported"
+                        groups="base_edi.group_edi_manager"
+                        readonly="0"
+                    />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
