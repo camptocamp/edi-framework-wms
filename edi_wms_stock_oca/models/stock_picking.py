@@ -44,7 +44,7 @@ class StockPicking(models.Model):
         """
         return pytz.timezone(warehouse.partner_id.tz or "UTC")
 
-    def _get_today_start_end(self, warehouse):
+    def _edi_wms_get_today_start_end(self, warehouse):
         """Return the warehouse's local today as naive UTC bounds.
 
         The start is included and the end excluded: it is the next local

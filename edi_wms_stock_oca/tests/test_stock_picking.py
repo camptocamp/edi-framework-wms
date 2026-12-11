@@ -151,7 +151,7 @@ class TestStockPicking(EdiWmsStockCommon):
         """Today is the local day of the warehouse, as UTC bounds."""
         self.warehouse.partner_id.tz = "Pacific/Auckland"
         now = fields.Datetime.now()
-        start, end = self.picking._get_today_start_end(self.warehouse)
+        start, end = self.picking._edi_wms_get_today_start_end(self.warehouse)
         self.assertEqual(end - start, timedelta(hours=24))
         tz = pytz.timezone("Pacific/Auckland")
         local_start = pytz.UTC.localize(start).astimezone(tz)
@@ -168,5 +168,5 @@ class TestStockPicking(EdiWmsStockCommon):
         ) as dt:
             dt.now.return_value = zone.localize(real_datetime(2026, 3, 29, 12, 0))
             dt.combine = real_datetime.combine
-            start, end = self.picking._get_today_start_end(self.warehouse)
+            start, end = self.picking._edi_wms_get_today_start_end(self.warehouse)
         self.assertEqual(end - start, timedelta(hours=23))
