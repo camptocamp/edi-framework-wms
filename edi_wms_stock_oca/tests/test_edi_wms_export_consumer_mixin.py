@@ -60,3 +60,20 @@ class TestEdiWmsExportConsumerMixinPreExportHook(EdiWmsStockCommon):
             UserError, "^Only waiting and ready pickings can be exported to WMS$"
         ):
             self.picking._edi_create_exchange_record(self.exchange_type)
+
+    def test_backend_and_vals_are_passed_on(self):
+        """The backend and the values given are used to create the record.
+
+        Expected:
+            - An exchange type without backend is exported on the given
+              backend, with the extra values.
+        """
+        exchange_type = self.other_exchange_type.copy(
+            {"code": "test_stock_common_no_backend", "backend_id": False}
+        )
+        exchange_record = self.picking._edi_create_exchange_record(
+            exchange_type,
+            backend=self.other_backend,
+            vals={"edi_exchange_state": "new"},
+        )
+        self.assertEqual(exchange_record.backend_id, self.other_backend)

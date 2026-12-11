@@ -23,10 +23,12 @@ class EdiWmsExportConsumerMixin(models.AbstractModel):
         the same records (e.g. a despatch advice of a done transfer) are not
         refused.
         """
-        backend = backend or exchange_type.backend_id
+        backend = exchange_type.backend_id or backend
         if backend.wms_enabled:
             self._edi_wms_pre_export_hook()
-        return super()._edi_create_exchange_record(exchange_type)
+        return super()._edi_create_exchange_record(
+            exchange_type, backend=backend, vals=vals
+        )
 
     def _edi_wms_export(self, exchange_type):
         """Create the exchange record exporting the record to the WMS."""
