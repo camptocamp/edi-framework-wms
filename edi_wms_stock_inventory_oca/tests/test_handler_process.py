@@ -74,3 +74,32 @@ class TestHandlerProcess(InventoryReportCommon):
             self.handler._get_process_message(report),
             f"WH {self.warehouse.name} / {report.name} done",
         )
+
+    def test_exchange_process(self):
+        """Processing the exchange record creates the report and ends the exchange.
+
+        The handler is set on the input exchange type, as a WMS module does.
+        """
+        exchange = self._create_incoming_exchange({"report_date": "REH"})
+        self.assertEqual(exchange.edi_exchange_state, "input_received")
+        handler_cls = type(self.handler)
+        with (
+            patch.object(
+                handler_cls,
+                "_parse_payload",
+                return_value=(
+                    {"report_date": "2026-02-01 00:00:00"},
+                    [{"external_product_code": "INV-001", "external_qty": 4.0}],
+                ),
+            ),
+            patch.object(
+                type(self.env["stock.external.inventory.report"]),
+                "process_comparisons_and_alerts",
+                autospec=True,
+            ),
+        ):
+            exchange.with_context(queue_job__no_delay=True).action_exchange_process()
+        self.assertEqual(exchange.edi_exchange_state, "input_processed")
+        exchange.invalidate_recordset(["model", "res_id"])
+        self.assertEqual(exchange.record._name, "stock.external.inventory.report")
+        self.assertEqual(exchange.record.backend_id, self.backend)
