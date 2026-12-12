@@ -11,6 +11,7 @@
     "license": "AGPL-3",
     "maintainers": ["simahawk"],
     "depends": [
+        "edi_queue_oca",
         "edi_wms_oca",
         "queue_job",
     ],

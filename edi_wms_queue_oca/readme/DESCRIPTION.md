@@ -1,4 +1,4 @@
-Queue job channel `root.edi_wms` for the exchanges with a warehouse
+Queue job channel `root.edi.wms` for the exchanges with a warehouse
 management system (WMS).
 
 The WMS integrations run their jobs (exports, sends) on this channel, so

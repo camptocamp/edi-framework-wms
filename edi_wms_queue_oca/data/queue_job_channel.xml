@@ -5,7 +5,7 @@
 -->
 <odoo>
     <record id="queue_job_channel_edi_wms" model="queue.job.channel">
-        <field name="name">edi_wms</field>
-        <field name="parent_id" ref="queue_job.channel_root" />
+        <field name="name">wms</field>
+        <field name="parent_id" ref="edi_queue_oca.channel_edi_root" />
     </record>
 </odoo>
