@@ -8,5 +8,11 @@ class StockPickingBatch(models.Model):
     _inherit = "stock.picking.batch"
 
     def _edi_wms_validate_delivery(self):
-        """Validate the batch confirmed by the WMS, with its deliveries."""
-        self.action_done()
+        """Validate the batch confirmed by the WMS, with its deliveries.
+
+        The lock of the sent records is bypassed, as for a delivery.
+        """
+        batches = self.with_context(edi_lock_output_bypass=True)
+        batches.action_done()
+        # The lock also checks the computed fields (e.g. the scheduled date).
+        batches.env.flush_all()

@@ -13,17 +13,6 @@ _logger = logging.getLogger(__name__)
 class StockPicking(models.Model):
     _inherit = "stock.picking"
 
-    def _edi_lock_output_fields(self):
-        res = super()._edi_lock_output_fields()
-        return list(
-            set(
-                res
-                + [
-                    "carrier_id",
-                ]
-            )
-        )
-
     def _edi_wms_set_confirmed_tracking_ref(self, tracking_ref):
         """Set the tracking reference confirmed by the WMS on the transfers."""
         self.carrier_tracking_ref = tracking_ref
@@ -39,8 +28,16 @@ class StockPicking(models.Model):
         return
 
     def _edi_wms_validate_delivery(self):
-        """Validate the delivery confirmed by the WMS."""
-        self.button_validate()
+        """Validate the delivery confirmed by the WMS.
+
+        The validation changes the lines of a delivery already sent (it splits
+        them to create the backorder), which the lock of the sent records
+        would refuse. The pending computations are flushed with the bypass: the
+        lock also checks the computed fields (e.g. the scheduled date).
+        """
+        pickings = self.with_context(edi_lock_output_bypass=True)
+        pickings.button_validate()
+        pickings.env.flush_all()
 
     @api.model
     def _edi_wms_select_move_to_confirm(self, moves):
@@ -73,21 +70,31 @@ class StockPicking(models.Model):
         nothing confirmed will never ship. The context of
         `_edi_wms_keep_batch_context()` is applied, to keep it in its batch when
         the project needs the batch to still show what was sent to the WMS.
+        The lock of the sent records is bypassed.
         """
-        self.with_context(**self._edi_wms_keep_batch_context()).action_cancel()
+        pickings = self.with_context(
+            edi_lock_output_bypass=True, **self._edi_wms_keep_batch_context()
+        )
+        pickings.action_cancel()
+        # The lock also checks the computed fields (e.g. the scheduled date).
+        pickings.env.flush_all()
 
     def _edi_wms_detach_backorders_from_exported_batch(self):
         """Take the backorders out of the batch already exported to the WMS.
 
         A backorder follows the batch of its delivery, but an exported batch
         is never exported again: the backorder must go to the WMS on its own,
-        or in a new batch.
+        or in a new batch. The lock of the sent records is bypassed.
         """
-        to_detach = self.filtered(lambda backorder: backorder.batch_id.wms_exported)
+        to_detach = self.filtered(
+            lambda backorder: backorder.batch_id.wms_exported
+        ).with_context(edi_lock_output_bypass=True)
         to_detach.batch_id = False
         # The positions in the exported batch mean nothing out of it, and could
         # match the wrong line of the next confirmation.
         to_detach.move_ids.batch_position = False
+        # The lock also checks the computed fields (e.g. the scheduled date).
+        to_detach.env.flush_all()
 
     @api.model
     def _edi_wms_delivery_search_domain(self, warehouse, picking_types):

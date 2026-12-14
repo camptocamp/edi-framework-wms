@@ -68,7 +68,7 @@ class TestWmsExportedTracking(StockDeliveryTestCommon):
 
         Scenario:
             1. Export a delivery to the WMS.
-            2. A user allowed to bypass the WMS lock resets the flag.
+            2. A user resets the flag.
         Expected:
             - The chatter shows "Exported to WMS" going from Yes to No,
               posted by that user.
@@ -76,7 +76,7 @@ class TestWmsExportedTracking(StockDeliveryTestCommon):
         user = new_test_user(
             self.env,
             login="wms_bypass_user",
-            groups="stock.group_stock_user,edi_lock_output_oca.group_bypass_lock",
+            groups="stock.group_stock_user",
         )
         picking = self._make_outgoing_picking([(self.product, 3)])
         self._export(picking)

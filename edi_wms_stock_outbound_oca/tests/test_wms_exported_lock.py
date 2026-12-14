@@ -6,10 +6,10 @@ from odoo.exceptions import ValidationError
 from odoo.fields import Command
 from odoo.tests.common import new_test_user
 
-from .common import StockDeliveryTestCommon
+from .common import StockDeliveryLockTestCommon
 
 
-class TestWmsExportedLock(StockDeliveryTestCommon):
+class TestWmsExportedLock(StockDeliveryLockTestCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -33,7 +33,7 @@ class TestWmsExportedLock(StockDeliveryTestCommon):
         """The locked fields of an exported transfer cannot be changed."""
         outgoing_picking = self._make_outgoing_picking([(self.product, 100)])
         original_scheduled_date = outgoing_picking.scheduled_date
-        outgoing_picking.wms_exported = True
+        self._lock(outgoing_picking)
 
         new_scheduled_date = fields.Datetime.add(original_scheduled_date, days=1)
 
@@ -45,7 +45,7 @@ class TestWmsExportedLock(StockDeliveryTestCommon):
     def test_exported_picking_allows_update_on_unlocked_fields(self):
         """The other fields of an exported transfer can be changed."""
         outgoing_picking = self._make_outgoing_picking([(self.product, 100)])
-        outgoing_picking.wms_exported = True
+        self._lock(outgoing_picking)
 
         self._write_as_user(outgoing_picking, {"origin": "WMS note"})
 
@@ -63,7 +63,7 @@ class TestWmsExportedLock(StockDeliveryTestCommon):
             }
         )
         original_scheduled_date = outgoing_batch.scheduled_date
-        outgoing_batch.wms_exported = True
+        self._lock(outgoing_batch)
         new_scheduled_date = fields.Datetime.add(original_scheduled_date, days=1)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
@@ -75,7 +75,7 @@ class TestWmsExportedLock(StockDeliveryTestCommon):
         outgoing_batch = self.env["stock.picking.batch"].create(
             {"picking_ids": [Command.set([outgoing_picking.id])]}
         )
-        outgoing_batch.wms_exported = True
+        self._lock(outgoing_batch)
 
         self._write_as_user(outgoing_batch, {"description": "WMS batch description"})
 
@@ -84,7 +84,7 @@ class TestWmsExportedLock(StockDeliveryTestCommon):
     def test_exported_picking_blocks_create_new_move(self):
         """A move cannot be added to an exported transfer."""
         outgoing_picking = self._make_outgoing_picking([(self.product, 100)])
-        outgoing_picking.wms_exported = True
+        self._lock(outgoing_picking)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
             self._write_as_user(
@@ -110,7 +110,7 @@ class TestWmsExportedLock(StockDeliveryTestCommon):
 
         outgoing_picking.read()
         outgoing_picking.move_ids.read()
-        outgoing_picking.wms_exported = True
+        self._lock(outgoing_picking)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
             self._write_as_user(
@@ -132,7 +132,7 @@ class TestWmsExportedLock(StockDeliveryTestCommon):
             }
         )
         outgoing_batch.read(["scheduled_date"])
-        outgoing_batch.wms_exported = True
+        self._lock(outgoing_batch)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
             self._write_as_user(
@@ -151,7 +151,7 @@ class TestWmsExportedLock(StockDeliveryTestCommon):
             }
         )
         outgoing_batch.read(["scheduled_date"])
-        outgoing_batch.wms_exported = True
+        self._lock(outgoing_batch)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
             self._write_as_user(

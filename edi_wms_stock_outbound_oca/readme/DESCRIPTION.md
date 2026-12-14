@@ -4,8 +4,8 @@ framework, on top of `edi_wms_stock_oca`.
 - The deliveries (outgoing transfers) that are ready, and their batches, are
   exported to the WMS by a cron, once, with the exchange type set on their
   operation type. A delivery of a batch is exported with its batch.
-- The carrier of an exported delivery is locked, as the other key fields of
-  the exported records.
+- The changes the confirmation makes on the exported records bypass the lock
+  of `edi_wms_stock_lock_oca`, if it is installed.
 - Helpers for the integration of a WMS that confirms the deliveries:
   - set the tracking reference and the carrier confirmed by the WMS;
   - select the move a confirmed quantity applies to, when several moves share
