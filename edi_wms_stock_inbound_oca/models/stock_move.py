@@ -1,30 +1,11 @@
 # Copyright 2026 Camptocamp SA
 # @author Simone Orsi <simahawk@gmail.com>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl)
-from odoo import api, models
+from odoo import models
 
 
 class StockMove(models.Model):
     _inherit = "stock.move"
-
-    @api.constrains("date_deadline")
-    def _edi_wms_check_date_deadline_on_sent_receipt(self):
-        # Only receipts are concerned: a sent delivery's Deadline still
-        # follows the receipt it waits for.
-        self.filtered(
-            lambda move: move.picking_code == "incoming"
-        )._edi_lock_output_check()
-
-    def _edi_lock_output_fields(self):
-        res = super()._edi_lock_output_fields()
-        return list(
-            set(
-                res
-                + [
-                    "purchase_line_id",
-                ]
-            )
-        )
 
     def _edi_wms_is_sent(self):
         """Return whether this move is on a receipt already sent to the WMS."""

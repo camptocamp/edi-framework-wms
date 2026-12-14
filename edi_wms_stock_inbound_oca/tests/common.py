@@ -2,6 +2,7 @@
 # @author Simone Orsi <simahawk@gmail.com>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl)
 import json
+from unittest import SkipTest
 from unittest.mock import Mock
 
 from odoo import Command
@@ -318,3 +319,32 @@ class StockReceptionTestCommon(TransactionCase):
             product, cls.stock_location, quantity, lot_id=lot
         )
         product._compute_quantities()
+
+
+class StockReceptionLockTestCommon(StockReceptionTestCommon):
+    """Receipts sent to the WMS, with the lock of the sent records active.
+
+    The tests are skipped when `edi_wms_stock_lock_oca` is not installed.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        lock_module = cls.env["ir.module.module"].search(
+            [("name", "=", "edi_wms_stock_lock_oca"), ("state", "=", "installed")]
+        )
+        if not lock_module:
+            raise SkipTest("edi_wms_stock_lock_oca is not installed")
+        cls.exchange_type_reception_create.lock_record_on_send = True
+
+    def _lock(self, record):
+        """Flag `record` as exported and create its exchange, already sent."""
+        record.wms_exported = True
+        self.backend.create_record(
+            self.exchange_type_reception_create.code,
+            {
+                "model": record._name,
+                "res_id": record.id,
+                "edi_exchange_state": "output_sent",
+            },
+        )

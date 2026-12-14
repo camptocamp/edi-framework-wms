@@ -7,13 +7,12 @@ from odoo.fields import Command
 from odoo.tests import tagged
 from odoo.tests.common import new_test_user
 
-from .common import StockReceptionTestCommon
+from .common import StockReceptionLockTestCommon, StockReceptionTestCommon
 
 
-# Run once every module is loaded: the receipts are regrouped by date by
-# modules installed after this one.
-@tagged("post_install", "-at_install")
-class TestWmsExportedLock(StockReceptionTestCommon):
+class WmsExportedUsersMixin:
+    """The users changing the records of the tests."""
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -35,15 +34,27 @@ class TestWmsExportedLock(StockReceptionTestCommon):
         )
 
     def _write_as_user(self, record, vals, user=None):
+        """Write `vals` on `record` as `user` (a stock user by default)."""
         if user is None:
             user = self.stock_user
         return record.with_user(user).write(vals)
+
+
+# Run once every module is loaded: the receipts are regrouped by date by
+# modules installed after this one.
+@tagged("post_install", "-at_install")
+class TestWmsExportedLock(WmsExportedUsersMixin, StockReceptionLockTestCommon):
+    """The records sent to the WMS are locked.
+
+    The lock comes from `edi_wms_stock_lock_oca`: the tests are skipped
+    when it is not installed.
+    """
 
     def test_exported_picking_blocks_update_on_locked_fields(self):
         """The locked fields of an exported transfer cannot be changed."""
         incoming_picking = self._make_incoming_picking([(self.product, 100)])
         original_scheduled_date = incoming_picking.scheduled_date
-        incoming_picking.wms_exported = True
+        self._lock(incoming_picking)
 
         new_scheduled_date = fields.Datetime.add(original_scheduled_date, days=1)
 
@@ -55,7 +66,7 @@ class TestWmsExportedLock(StockReceptionTestCommon):
     def test_exported_picking_allows_update_on_unlocked_fields(self):
         """The other fields of an exported transfer can be changed."""
         incoming_picking = self._make_incoming_picking([(self.product, 100)])
-        incoming_picking.wms_exported = True
+        self._lock(incoming_picking)
 
         self._write_as_user(incoming_picking, {"origin": "WMS note"})
 
@@ -73,7 +84,7 @@ class TestWmsExportedLock(StockReceptionTestCommon):
             }
         )
         original_scheduled_date = incoming_batch.scheduled_date
-        incoming_batch.wms_exported = True
+        self._lock(incoming_batch)
         new_scheduled_date = fields.Datetime.add(original_scheduled_date, days=1)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
@@ -85,7 +96,7 @@ class TestWmsExportedLock(StockReceptionTestCommon):
         incoming_batch = self.env["stock.picking.batch"].create(
             {"picking_ids": [Command.set([incoming_picking.id])]}
         )
-        incoming_batch.wms_exported = True
+        self._lock(incoming_batch)
 
         self._write_as_user(incoming_batch, {"description": "WMS batch description"})
 
@@ -94,7 +105,7 @@ class TestWmsExportedLock(StockReceptionTestCommon):
     def test_exported_picking_blocks_create_new_move(self):
         """A move cannot be added to an exported transfer."""
         incoming_picking = self._make_incoming_picking([(self.product, 100)])
-        incoming_picking.wms_exported = True
+        self._lock(incoming_picking)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
             self._write_as_user(
@@ -115,7 +126,7 @@ class TestWmsExportedLock(StockReceptionTestCommon):
     def test_exported_picking_blocks_purchase_line_qty_zero(self):
         """A purchase line of an exported receipt cannot be set to zero."""
         incoming_picking = self._make_incoming_picking([(self.product, 100)])
-        incoming_picking.wms_exported = True
+        self._lock(incoming_picking)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
             self._write_as_user(
@@ -133,7 +144,7 @@ class TestWmsExportedLock(StockReceptionTestCommon):
         #  deletion of the stock.move and not by a recomputation triggered by the
         #  removal of the stock.move.line
         incoming_picking.move_ids.move_line_ids.unlink()
-        incoming_picking.wms_exported = True
+        self._lock(incoming_picking)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
             self._write_as_user(
@@ -155,7 +166,7 @@ class TestWmsExportedLock(StockReceptionTestCommon):
             }
         )
         incoming_batch.read(["scheduled_date"])
-        incoming_batch.wms_exported = True
+        self._lock(incoming_batch)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
             self._write_as_user(
@@ -174,12 +185,30 @@ class TestWmsExportedLock(StockReceptionTestCommon):
             }
         )
         incoming_batch.read(["scheduled_date"])
-        incoming_batch.wms_exported = True
+        self._lock(incoming_batch)
 
         with self.assertRaisesRegex(ValidationError, "This record is locked"):
             self._write_as_user(
                 incoming_batch, {"picking_ids": [Command.unlink(incoming_picking_2.id)]}
             )
+
+    def test_exported_picking_blocks_deadline_change(self):
+        """The deadline of an exported receipt cannot be changed."""
+        incoming_picking = self._make_incoming_picking([(self.product, 100)])
+        self._lock(incoming_picking)
+        move = incoming_picking.move_ids
+
+        with self.assertRaisesRegex(ValidationError, "This record is locked"):
+            self._write_as_user(
+                move, {"date_deadline": fields.Datetime.add(move.date_deadline, days=2)}
+            )
+
+
+# Run once every module is loaded: the receipts are regrouped by date by
+# modules installed after this one.
+@tagged("post_install", "-at_install")
+class TestWmsExported(WmsExportedUsersMixin, StockReceptionTestCommon):
+    """The receipts exported to the WMS keep their dates."""
 
     def _export(self, picking):
         """Flag ``picking`` as exported, as the export does once the receipt
@@ -261,17 +290,6 @@ class TestWmsExportedLock(StockReceptionTestCommon):
         self.assertEqual(sent_picking.move_ids, line_sent.move_ids)
         self.assertFalse(line_moved.move_ids.picking_id.wms_exported)
         self.assertEqual(line_moved.date_planned, date_open)
-
-    def test_exported_picking_blocks_deadline_change(self):
-        """The deadline of an exported receipt cannot be changed."""
-        incoming_picking = self._make_incoming_picking([(self.product, 100)])
-        incoming_picking.wms_exported = True
-        move = incoming_picking.move_ids
-
-        with self.assertRaisesRegex(ValidationError, "This record is locked"):
-            self._write_as_user(
-                move, {"date_deadline": fields.Datetime.add(move.date_deadline, days=2)}
-            )
 
     def test_qty_increase_does_not_join_exported_picking(self):
         """A quantity increase does not add a move to an exported receipt."""
