@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="queue_job_function_edi_wms_product_trigger" model="queue.job.function">
+        <field name="model_id" ref="product.model_product_product" />
+        <field name="method">_edi_wms_product_trigger</field>
+        <field name="channel_id" ref="edi_wms_queue_oca.queue_job_channel_edi_wms" />
+        <field
+            name="related_action"
+            eval="{'func_name': 'related_action_open_export_edi_exchanges'}"
+        />
+    </record>
+</odoo>
