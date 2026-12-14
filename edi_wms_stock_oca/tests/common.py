@@ -34,7 +34,6 @@ class EdiWmsStockCommon(TransactionCase):
                 "backend_type_id": cls.backend_type.id,
                 "direction": "output",
                 "send_model_id": cls.sender_model.id,
-                "lock_record_on_send": True,
             }
         )
         cls.product = cls.env["product.product"].create(

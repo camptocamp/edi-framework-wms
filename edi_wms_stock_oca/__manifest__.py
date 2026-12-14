@@ -12,7 +12,6 @@
     "license": "AGPL-3",
     "maintainers": ["simahawk"],
     "depends": [
-        "edi_lock_output_oca",
         "edi_webservice_core_oca",
         "edi_wms_oca",
         "stock",

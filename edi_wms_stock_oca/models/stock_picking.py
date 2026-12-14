@@ -24,7 +24,6 @@ class StockPicking(models.Model):
         "stock.picking",
         "edi.wms.export.consumer.mixin",
         "edi.exchange.consumer.mixin",
-        "edi.lock.output.consumer.mixin",
     ]
 
     wms_batch_id = fields.Many2one(
@@ -74,14 +73,6 @@ class StockPicking(models.Model):
         except UserError as error:
             _logger.error("%s not exported to WMS: %s", record.display_name, error)
 
-    def _edi_lock_output_is_locked(self):
-        return super()._edi_lock_output_is_locked() | self.filtered("wms_exported")
-
-    def _edi_lock_output_message(self):
-        return self.env._(
-            "This record is locked because it has already been exported to WMS."
-        )
-
     def _edi_wms_keep_batch_context(self):
         """Return the context keeping cancelled transfers in their batch.
 
@@ -94,22 +85,6 @@ class StockPicking(models.Model):
     def _line_renumber_needed(self):
         self.ensure_one()
         return super()._line_renumber_needed() and not self.wms_exported
-
-    def _edi_lock_output_fields(self):
-        res = super()._edi_lock_output_fields()
-        return list(
-            set(
-                res
-                + [
-                    "company_id",
-                    "name",
-                    "partner_id",
-                    "picking_type_id",
-                    "scheduled_date",
-                    "batch_id",
-                ]
-            )
-        )
 
     def _edi_wms_pre_export_hook(self):
         if any(pick.state not in ("waiting", "confirmed", "assigned") for pick in self):

@@ -15,7 +15,6 @@ class StockPickingBatch(models.Model):
         "stock.picking.batch",
         "edi.wms.export.consumer.mixin",
         "edi.exchange.consumer.mixin",
-        "edi.lock.output.consumer.mixin",
     ]
 
     wms_exported_picking_ids = fields.One2many(
@@ -25,19 +24,9 @@ class StockPickingBatch(models.Model):
         check_company=True,
     )
 
-    def _edi_lock_output_is_locked(self):
-        return super()._edi_lock_output_is_locked() | self.filtered("wms_exported")
-
-    def _edi_lock_output_message(self):
-        return self.env["stock.picking"]._edi_lock_output_message()
-
     def _line_renumber_needed(self):
         self.ensure_one()
         return super()._line_renumber_needed() and not self.wms_exported
-
-    def _edi_lock_output_fields(self):
-        res = super()._edi_lock_output_fields()
-        return list(set(res + ["name", "scheduled_date", "picking_ids"]))
 
     def _edi_wms_pre_export_hook(self):
         if any(batch.state != "in_progress" for batch in self):

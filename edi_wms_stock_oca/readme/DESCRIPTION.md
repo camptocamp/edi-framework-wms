@@ -10,8 +10,6 @@ It provides what the WMS flows of the stock records share:
 - the checks run before a record is exported to a WMS backend (state,
   positions, not part of a batch...), which do not apply to the other
   exchanges of the same records, e.g. a despatch advice;
-- the lock of the exported records (`edi_lock_output_oca`): their key fields
-  cannot be changed anymore, except by the users allowed to bypass the lock;
 - the *WMS Export Exchange Type* of the operation types: each operation type
   tells which exchange type exports its transfers and batches;
 - the base handlers of the flows: `edi.wms.handler.generate` (units of
@@ -23,4 +21,5 @@ The stock types of the WMS (free, quality, blocked...) are mapped to the
 locations of the warehouse by `stock_warehouse_stock_type` and
 `stock_warehouse_quarantine_location_stock_type`.
 
-The inbound, outbound and inventory flows built on it are in separate modules.
+The inbound, outbound and inventory flows built on it are in separate modules,
+as is the optional lock of the exported records (`edi_wms_stock_lock_oca`).
