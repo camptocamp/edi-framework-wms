@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="product_packaging_list_view" model="ir.ui.view">
+        <field name="model">product.packaging</field>
+        <field name="inherit_id" ref="product_packaging.product_packaging_list_view" />
+        <field name="arch" type="xml">
+            <field name="sequence" position="after">
+                <field name="wms_ready_sync" readonly="1" optional="hide" />
+                <field name="edi_exported_on" readonly="1" />
+            </field>
+        </field>
+    </record>
+
+    <record id="product_packaging_form_view" model="ir.ui.view">
+        <field name="model">product.packaging</field>
+        <field name="inherit_id" ref="product_packaging.product_packaging_form_view" />
+        <field name="arch" type="xml">
+            <group name="package" position="after">
+                <group name="edi_wms" string="WMS Export">
+                    <field name="wms_ready_sync" readonly="1" />
+                    <field name="edi_exported_on" readonly="1" />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
