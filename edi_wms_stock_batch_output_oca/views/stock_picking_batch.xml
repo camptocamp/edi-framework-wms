@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="stock_picking_batch_form" model="ir.ui.view">
+        <field name="model">stock.picking.batch</field>
+        <field name="inherit_id" ref="stock_picking_batch.stock_picking_batch_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='picking_ids' and @invisible='not is_wave']"
+                position="before"
+            >
+                <field
+                    name="wms_exported_picking_ids"
+                    widget="stock_picking_many2many"
+                    mode="list,kanban"
+                    invisible="not is_wave and edi_exported_on"
+                    context="{'form_view_ref': 'stock_picking_batch.view_picking_form_inherited', 'list_view_ref': 'stock_picking_batch.stock_picking_view_batch_tree_ref'}"
+                    readonly="state not in ['draft', 'in_progress']"
+                />
+            </xpath>
+            <xpath
+                expr="//field[@name='picking_ids' and @invisible='not is_wave']"
+                position="attributes"
+            >
+                <attribute
+                    name="invisible"
+                >not is_wave or not edi_exported_on</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_picking_batch_form_edi" model="ir.ui.view">
+        <field name="model">stock.picking.batch</field>
+        <field
+            name="inherit_id"
+            ref="edi_stock_picking_batch_oca.stock_picking_batch_form"
+        />
+        <field name="arch" type="xml">
+            <group name="edi_stock_picking_batch_group" position="inside">
+                <field
+                    name="edi_exported_on"
+                    groups="!edi_send_once_oca.group_edi_force_send_once"
+                />
+                <field
+                    name="edi_exported_on"
+                    groups="edi_send_once_oca.group_edi_force_send_once"
+                    readonly="0"
+                />
+            </group>
+        </field>
+    </record>
+
+    <record id="stock_picking_view_batch_tree_ref" model="ir.ui.view">
+        <field name="model">stock.picking</field>
+        <field
+            name="inherit_id"
+            ref="stock_picking_batch.stock_picking_view_batch_tree_ref"
+        />
+        <field name="arch" type="xml">
+            <field name="priority" position="after">
+                <field
+                    name="edi_exported_on"
+                    groups="edi_send_once_oca.group_edi_force_send_once"
+                    optional="hide"
+                />
+            </field>
+        </field>
+    </record>
+</odoo>
