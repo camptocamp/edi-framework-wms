@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="edi_exchange_type_view_form" model="ir.ui.view">
+        <field name="name">edi.exchange.type.form.inherit.wms</field>
+        <field name="model">edi.exchange.type</field>
+        <field name="inherit_id" ref="edi_core_oca.edi_exchange_type_view_form" />
+        <field name="arch" type="xml">
+            <field name="allow_empty_files_on_receive" position="after">
+                <field name="wms_enabled" invisible="1" />
+                <field
+                    name="wms_export_once"
+                    invisible="direction != 'output' or not wms_enabled"
+                />
+            </field>
+        </field>
+    </record>
+</odoo>
