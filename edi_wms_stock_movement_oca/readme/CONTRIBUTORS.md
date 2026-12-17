@@ -1,0 +1,8 @@
+- [Camptocamp](https://www.camptocamp.com):
+  - Simone Orsi \<<simone.orsi@camptocamp.com>\>
+  - Akim Juillerat \<<akim.juillerat@camptocamp.com>\>
+  - Iván Todorovich \<<ivan.todorovich@gmail.com>\>
+  - Ricardo Almeida Soares \<<ricardo.almeidasoares@camptocamp.com>\>
+  - Silvio Gregorini \<<silvio.gregorini@camptocamp.com>\>
+  - Hadrien Huvelle \<<hadrien.huvelle@camptocamp.com>\>
+  - Didier Donze \<<didier.donze@camptocamp.com>\>
