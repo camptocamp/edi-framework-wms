@@ -3,7 +3,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl)
 from odoo import fields, models
 from odoo.exceptions import UserError
-from odoo.fields import Domain
+from odoo.osv import expression
 
 
 class StockPicking(models.Model):
@@ -37,10 +37,10 @@ class StockPicking(models.Model):
         # An exported batch is never exported again: a transfer added to it
         # would never reach the WMS.
         domain = super()._get_possible_batches_domain()
-        return Domain(domain) & Domain("edi_exported_on", "=", False)
+        return expression.AND([domain, [("edi_exported_on", "=", False)]])
 
     def _get_possible_pickings_domain(self):
         # A transfer already exported must not join a new batch: the batch
         # would send it to the WMS a second time.
         domain = super()._get_possible_pickings_domain()
-        return Domain(domain) & Domain("edi_exported_on", "=", False)
+        return expression.AND([domain, [("edi_exported_on", "=", False)]])
