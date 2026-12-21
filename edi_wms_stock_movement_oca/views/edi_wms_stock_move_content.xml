@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="edi_wms_stock_move_content_list" model="ir.ui.view">
+        <field name="name">edi.wms.stock.move.content.list</field>
+        <field name="model">edi.wms.stock.move.content</field>
+        <field name="arch" type="xml">
+            <list string="Stock Move Content">
+                <header>
+                    <button
+                        name="action_reset_to_process"
+                        type="object"
+                        string="EDI Reset to Process"
+                    />
+                </header>
+                <field name="exchange_record_id" />
+                <field name="create_date" />
+                <field name="process_date" />
+                <field name="error" />
+                <field name="content_ref" />
+            </list>
+        </field>
+    </record>
+
+    <record id="edi_wms_stock_move_content_form" model="ir.ui.view">
+        <field name="name">edi.wms.stock.move.content.form</field>
+        <field name="model">edi.wms.stock.move.content</field>
+        <field name="arch" type="xml">
+            <form string="Stock Move Content">
+                <header>
+                    <button
+                        name="action_reset_to_process"
+                        type="object"
+                        string="EDI Reset to Process"
+                        invisible="not error"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h2>
+                            <field name="name" />
+                        </h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="content_ref" />
+                            <field name="exchange_record_id" readonly="1" />
+                            <field name="create_date" readonly="1" />
+                            <field name="process_date" readonly="1" />
+                        </group>
+                        <group>
+                            <field name="error" readonly="1" />
+                        </group>
+                    </group>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="edi_wms_stock_move_content_action" model="ir.actions.act_window">
+        <field name="name">EDI Stock Move Content</field>
+        <field name="res_model">edi.wms.stock.move.content</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="edi_wms_stock_move_content_menu" model="ir.ui.menu">
+        <field name="name">Stock Move Content</field>
+        <field name="parent_id" ref="base_edi.menu_edi_root" />
+        <field
+            name="action"
+            ref="edi_wms_stock_movement_oca.edi_wms_stock_move_content_action"
+        />
+        <field name="sequence" eval="500" />
+    </record>
+</odoo>

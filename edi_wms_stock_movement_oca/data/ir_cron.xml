@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    @author Simone Orsi <simahawk@gmail.com>
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo noupdate="1">
+    <record id="ir_cron_process_stock_movements" model="ir.cron">
+        <field name="name">EDI WMS: process stock movements</field>
+        <field
+            name="model_id"
+            ref="edi_wms_stock_movement_oca.model_edi_wms_stock_move_content"
+        />
+        <field name="state">code</field>
+        <field name="code">model._edi_wms_cron_process_incoming_move()</field>
+        <field name="interval_number" eval="5" />
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True" />
+    </record>
+</odoo>
