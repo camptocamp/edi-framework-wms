@@ -64,7 +64,7 @@ class TestLock(EdiWmsStockLockBatchCommon):
     def test_batch_bypass_group(self):
         """The users of the bypass group can change a batch sent."""
         self._send(self.batch)
-        self.stock_user.group_ids |= self.env.ref(
+        self.stock_user.groups_id |= self.env.ref(
             "edi_lock_output_oca.group_bypass_lock"
         )
         self.batch.with_user(self.stock_user).scheduled_date = "2026-01-01 10:00:00"
