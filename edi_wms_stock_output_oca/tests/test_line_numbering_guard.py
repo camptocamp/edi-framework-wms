@@ -38,6 +38,7 @@ class TestLineNumberingWmsExportedGuard(TransactionCase):
                 "move_ids": [
                     Command.create(
                         {
+                            "name": self.product.name,
                             "product_id": self.product.id,
                             "product_uom_qty": 10,
                             "product_uom": self.product.uom_id.id,

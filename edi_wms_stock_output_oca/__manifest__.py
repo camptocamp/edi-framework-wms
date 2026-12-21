@@ -5,7 +5,7 @@
     "name": "EDI WMS Stock Output",
     "summary": "Export transfers to a WMS, with the exchange type set on the "
     "operation type",
-    "version": "19.0.1.0.0",
+    "version": "18.0.1.0.0",
     "category": "EDI",
     "author": "Camptocamp, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/edi-framework-wms",

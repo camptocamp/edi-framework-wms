@@ -56,6 +56,7 @@ class EdiWmsStockCommon(TransactionCase):
                 "move_ids": [
                     Command.create(
                         {
+                            "name": cls.product.name,
                             "product_id": cls.product.id,
                             "product_uom_qty": qty,
                             "product_uom": cls.product.uom_id.id,
