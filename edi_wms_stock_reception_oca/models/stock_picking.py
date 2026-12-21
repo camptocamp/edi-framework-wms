@@ -4,7 +4,7 @@
 import logging
 
 from odoo import api, models
-from odoo.fields import Domain
+from odoo.osv import expression
 
 _logger = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ class StockPicking(models.Model):
         # OVERRIDE: a receipt sent to the WMS never gets another line, the WMS
         # would not know about it.
         domain = super()._purchase_split_date_assign_domain(key, tz)
-        return Domain(domain) & Domain("edi_exported_on", "=", False)
+        return expression.AND([domain, [("edi_exported_on", "=", False)]])
 
     @api.model
     def _edi_wms_reception_search_domain(self, warehouse, picking_types):
@@ -29,13 +29,17 @@ class StockPicking(models.Model):
         exported yet is still exported.
         """
         __, today_end = self._edi_wms_get_today_start_end(warehouse)
-        return Domain.AND(
+        return expression.AND(
             [
                 [("picking_type_id", "in", picking_types.ids)],
-                Domain("date_deadline", "<", today_end)
-                | (
-                    Domain("date_deadline", "=", False)
-                    & Domain("scheduled_date", "<", today_end)
+                expression.OR(
+                    [
+                        [("date_deadline", "<", today_end)],
+                        [
+                            ("date_deadline", "=", False),
+                            ("scheduled_date", "<", today_end),
+                        ],
+                    ]
                 ),
                 self._edi_wms_common_search_domain(warehouse),
             ]

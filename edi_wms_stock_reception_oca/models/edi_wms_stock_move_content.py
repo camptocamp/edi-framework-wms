@@ -5,8 +5,9 @@ import logging
 from collections import defaultdict
 
 from odoo import models
-from odoo.fields import Command, Domain
-from odoo.tools import float_is_zero
+from odoo.fields import Command
+from odoo.osv import expression
+from odoo.tools import float_compare, float_is_zero
 
 _logger = logging.getLogger(__name__)
 
@@ -209,7 +210,14 @@ class EdiWmsStockMoveContent(models.Model):
                 # it: then keep that quantity open, and this received part goes
                 # above its demand instead.
                 remainder = move.quantity - qty_moved
-                if move.product_uom.compare(qty_pending[move_id], 0) > 0:
+                if (
+                    float_compare(
+                        qty_pending[move_id],
+                        0,
+                        precision_rounding=move.product_uom.rounding,
+                    )
+                    > 0
+                ):
                     remainder = max(
                         remainder,
                         min(
@@ -358,7 +366,7 @@ class EdiWmsStockMoveContent(models.Model):
 
         pick_domain = self._edi_wms_incoming_picking_domain(reference)
         if pick_domain:
-            move_domain = Domain.AND(
+            move_domain = expression.AND(
                 [
                     pick_domain,
                     [
@@ -368,7 +376,7 @@ class EdiWmsStockMoveContent(models.Model):
             )
             purchase_order_number = self._get_content_purchase_order_number()
             if purchase_order_number:
-                move_domain = Domain.AND(
+                move_domain = expression.AND(
                     [
                         move_domain,
                         [
@@ -381,12 +389,12 @@ class EdiWmsStockMoveContent(models.Model):
                     ]
                 )
         else:
-            move_domain = Domain.FALSE
+            move_domain = expression.FALSE_DOMAIN
         # The received part of a split keeps the positions of the open moves
         # it came from, so look for open moves first. Only a cancelation can
         # be about a closed move, which it handles on its own.
         move = self._search_incoming_move(
-            Domain.AND([move_domain, [("state", "not in", ("done", "cancel"))]])
+            expression.AND([move_domain, [("state", "not in", ("done", "cancel"))]])
         )
         if not move and self.content.get("movement_type") == "cancelation":
             move = self._search_incoming_move(move_domain)
@@ -413,7 +421,7 @@ class EdiWmsStockMoveContent(models.Model):
     def _search_incoming_move(self, move_domain):
         """Search the move of the reported position among the ones of the domain."""
         return self.env["stock.move"].search(
-            Domain.AND(
+            expression.AND(
                 [
                     move_domain,
                     [("position", "=", self.content.get("position"))],
