@@ -4,7 +4,7 @@
 import logging
 
 from odoo import api, models
-from odoo.fields import Domain
+from odoo.osv import expression
 from odoo.tools import float_compare
 
 _logger = logging.getLogger(__name__)
@@ -89,7 +89,7 @@ class StockPicking(models.Model):
     @api.model
     def _edi_wms_delivery_search_domain(self, warehouse, picking_types):
         """Domain selecting outgoing pickings eligible for WMS export."""
-        return Domain.AND(
+        return expression.AND(
             [
                 [("picking_type_id", "in", picking_types.ids)],
                 self._edi_wms_common_search_domain(warehouse),

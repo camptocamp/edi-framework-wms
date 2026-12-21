@@ -3,7 +3,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl)
 import json
 
-from odoo.orm.commands import Command
+from odoo.fields import Command
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -152,7 +152,7 @@ class StockDeliveryTestCommon(TransactionCase):
                         {
                             "product_id": line_spec[0].id,
                             "product_uom_qty": line_spec[1],
-                            "product_uom_id": line_spec[0].uom_id.id,
+                            "product_uom": line_spec[0].uom_id.id,
                             "price_unit": line_spec[0].list_price,
                         }
                     )
