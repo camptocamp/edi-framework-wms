@@ -2,7 +2,7 @@
 # @author Simone Orsi <simahawk@gmail.com>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl)
 from odoo import models
-from odoo.fields import Domain
+from odoo.osv import expression
 
 
 class EdiWmsStockMoveContent(models.Model):
@@ -27,7 +27,7 @@ class EdiWmsStockMoveContent(models.Model):
         move = super()._search_incoming_move(move_domain)
         if len(move) != 1:
             move = self.env["stock.move"].search(
-                Domain.AND(
+                expression.AND(
                     [
                         move_domain,
                         [("batch_position", "=", self.content.get("position"))],
