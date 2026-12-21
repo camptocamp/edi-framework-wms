@@ -131,11 +131,10 @@ class StockMovementTestCommon(TransactionCase):
         )
 
     def setUp(self):
-        """Silence the progress commit of the cron, which tests forbid."""
+        """Spy on the progress reported by the cron."""
         super().setUp()
-        # Outside of a cron run, the progress is committed, which tests forbid
-        self.commit_progress = Mock(return_value=1.0)
-        self.patch(self.registry["ir.cron"], "_commit_progress", self.commit_progress)
+        self.commit_progress = Mock()
+        self.patch(self.registry["ir.cron"], "_notify_progress", self.commit_progress)
 
     @classmethod
     def _create_incoming_message(cls, json_payload):
@@ -152,7 +151,7 @@ class StockMovementTestCommon(TransactionCase):
 
         :return: the movement contents the messages were split into.
         """
-        with RecordCapturer(self.env["edi.wms.stock.move.content"]) as rc:
+        with RecordCapturer(self.env["edi.wms.stock.move.content"], []) as rc:
             for json_payload in json_payloads:
                 self._split_incoming_message(
                     self._create_incoming_message(json_payload)

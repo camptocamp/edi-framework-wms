@@ -181,10 +181,10 @@ class TestInventoryCorrection(StockMovementTestCommon):
         )
         content_model = self.env["edi.wms.stock.move.content"]
         content_model._edi_wms_cron_process_incoming_move(limit=1)
-        self.commit_progress.assert_called_once_with(1, remaining=1)
+        self.commit_progress.assert_called_once_with(done=1, remaining=1)
         self.commit_progress.reset_mock()
         content_model._edi_wms_cron_process_incoming_move(limit=1)
-        self.commit_progress.assert_called_once_with(1, remaining=0)
+        self.commit_progress.assert_called_once_with(done=1, remaining=0)
         self.assertEqual(self.product.qty_available, 10)
 
     def test_correction_concurrency_error(self):
@@ -309,7 +309,7 @@ class TestInventoryCorrection(StockMovementTestCommon):
             - The stock in the package and the owned stock keep 10 units each.
             - The 5 units are booked on new stock without package nor owner.
         """
-        package = self.env["stock.package"].create({"name": "TEST-PACKAGE"})
+        package = self.env["stock.quant.package"].create({"name": "TEST-PACKAGE"})
         self.env["stock.quant"]._update_available_quantity(
             self.product, self.stock_location, 10, package_id=package
         )

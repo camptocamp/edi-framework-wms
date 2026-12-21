@@ -9,7 +9,8 @@ from psycopg2 import OperationalError
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.fields import Command, Domain
+from odoo.fields import Command
+from odoo.osv import expression
 
 _logger = logging.getLogger(__name__)
 
@@ -90,7 +91,7 @@ class EdiWmsStockMoveContent(models.Model):
         """
         unprocessed_domain = [("process_date", "=", False)]
         if domain is not None:
-            unprocessed_domain = Domain.AND([unprocessed_domain, domain])
+            unprocessed_domain = expression.AND([unprocessed_domain, domain])
 
         unprocessed = self.search(unprocessed_domain, limit=limit)
         if not unprocessed:
@@ -116,9 +117,9 @@ class EdiWmsStockMoveContent(models.Model):
             self._process_errors(data_to_process["error"])
 
         unprocessed.write({"process_date": fields.Datetime.now()})
-        # Commit the batch, and let the cron run again while messages are left
-        self.env["ir.cron"]._commit_progress(
-            len(unprocessed), remaining=self.search_count(unprocessed_domain)
+        # Report the progress, and let the cron run again while messages are left
+        self.env["ir.cron"]._notify_progress(
+            done=len(unprocessed), remaining=self.search_count(unprocessed_domain)
         )
 
     def _edi_wms_movement_operations(self):
@@ -269,7 +270,7 @@ class EdiWmsStockMoveContent(models.Model):
             # same product (e.g. stock imported before lots were tracked)
             # must not absorb the correction. Matches nothing when the lot
             # does not exist yet, so the lot and its quant get created.
-            quant_domain = Domain.AND([quant_domain, [("lot_id", "in", lot.ids)]])
+            quant_domain = expression.AND([quant_domain, [("lot_id", "in", lot.ids)]])
         quants = (
             self.env["stock.quant"]
             .with_context(inventory_mode=True)
@@ -354,6 +355,7 @@ class EdiWmsStockMoveContent(models.Model):
                 (
                     to_move,
                     {
+                        "name": product.display_name,
                         "product_id": product.id,
                         "product_uom_qty": to_move.content.get("quantity"),
                         "quantity": to_move.content.get("quantity"),
