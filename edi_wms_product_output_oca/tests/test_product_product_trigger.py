@@ -88,7 +88,7 @@ class TestProductProductTrigger(ProductExportTestCommon):
             - One WMS product exchange record is created.
         """
         self.product.weight = 0
-        with RecordCapturer(self.env["edi.exchange.record"]) as records:
+        with RecordCapturer(self.env["edi.exchange.record"], []) as records:
             self.product.weight = 0.25
         self.assertEqual(records.records.res_id, self.product.id)
         self.assertEqual(records.records.type_id, self.exchange_type)
@@ -103,7 +103,7 @@ class TestProductProductTrigger(ProductExportTestCommon):
             - No WMS product exchange record is created.
         """
         self.product.write({"weight": 0, "barcode": False})
-        with RecordCapturer(self.env["edi.exchange.record"]) as records:
+        with RecordCapturer(self.env["edi.exchange.record"], []) as records:
             self.product.weight = 0.25
         self.assertFalse(records.records)
 
@@ -175,7 +175,7 @@ class TestProductProductTrigger(ProductExportTestCommon):
             - No WMS product exchange record is created.
         """
         self.product.product_tmpl_id.edi_disable_auto = True
-        with RecordCapturer(self.env["edi.exchange.record"]) as records:
+        with RecordCapturer(self.env["edi.exchange.record"], []) as records:
             self.product.default_code = "TP-002"
         self.assertFalse(records.records)
 
@@ -189,7 +189,7 @@ class TestProductProductTrigger(ProductExportTestCommon):
             - No WMS product exchange record is created.
         """
         self.product.edi_disable_auto = True
-        with RecordCapturer(self.env["edi.exchange.record"]) as records:
+        with RecordCapturer(self.env["edi.exchange.record"], []) as records:
             self.product.default_code = "TP-002"
         self.assertFalse(records.records)
 
@@ -201,7 +201,7 @@ class TestProductProductTrigger(ProductExportTestCommon):
         Expected:
             - No WMS product exchange record is created.
         """
-        with RecordCapturer(self.env["edi.exchange.record"]) as records:
+        with RecordCapturer(self.env["edi.exchange.record"], []) as records:
             self.product.with_context(skip_edi_wms_product=True).default_code = "X"
         self.assertFalse(records.records)
 
@@ -215,7 +215,7 @@ class TestProductProductTrigger(ProductExportTestCommon):
             - No WMS product exchange record is created.
         """
         self.exchange_type.active = False
-        with RecordCapturer(self.env["edi.exchange.record"]) as records:
+        with RecordCapturer(self.env["edi.exchange.record"], []) as records:
             self.product.default_code = "TP-002"
         self.assertFalse(records.records)
 
@@ -229,7 +229,7 @@ class TestProductProductTrigger(ProductExportTestCommon):
             - No WMS product exchange record is created.
         """
         self.exchange_type.active = False
-        with RecordCapturer(self.env["edi.exchange.record"]) as records:
+        with RecordCapturer(self.env["edi.exchange.record"], []) as records:
             self._create_ready_product()
         self.assertFalse(records.records)
 
