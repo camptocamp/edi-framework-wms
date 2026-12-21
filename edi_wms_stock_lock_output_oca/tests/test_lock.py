@@ -72,7 +72,7 @@ class TestLock(EdiWmsStockLockCommon):
     def test_bypass_group(self):
         """The users of the bypass group can change a transfer sent."""
         self._send(self.picking)
-        self.stock_user.group_ids |= self.env.ref(
+        self.stock_user.groups_id |= self.env.ref(
             "edi_lock_output_oca.group_bypass_lock"
         )
         self._change_picking(self.picking)
