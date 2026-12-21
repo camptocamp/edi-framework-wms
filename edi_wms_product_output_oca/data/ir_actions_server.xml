@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="action_product_edi_wms_send" model="ir.actions.server">
+        <field name="name">EDI Send to WMS now</field>
+        <field name="model_id" ref="product.model_product_product" />
+        <field name="binding_model_id" ref="product.model_product_product" />
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code">
+result = records.action_edi_wms_send()
+if isinstance(result, dict):
+    action = result
+        </field>
+    </record>
+</odoo>
