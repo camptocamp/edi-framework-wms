@@ -68,14 +68,6 @@ class ProductExportTestCommon(TransactionCase):
             )
         )
         cls._setup_wms_exchange_type()
-        # ``uom.product_uom_dozen`` is reused here to stand in for a "pallet"
-        # packaging unit; ``unece_code`` is a plain Char field, so it can be
-        # overwritten directly.
-        cls.pallet_uom = cls.env.ref("uom.product_uom_dozen")
-        cls.pallet_uom.write({"unece_code": "PL"})
-        # Millimetre already carries the ``MMT`` code seeded by ``uom_unece``.
-        cls.uom_mm = cls.env.ref("uom.product_uom_millimeter")
-        cls.uom_g = cls.env.ref("uom.product_uom_gram")
         cls.uom_kg = cls.env.ref("uom.product_uom_kgm")
         product_vals = {
             "name": "Test Product",
@@ -90,7 +82,8 @@ class ProductExportTestCommon(TransactionCase):
                     0,
                     0,
                     {
-                        "uom_id": cls.uom_g.id,
+                        "name": "Test packaging",
+                        "unece_code": "GRM",
                         "weight": 8000.0,
                         "qty": 1.0,
                     },

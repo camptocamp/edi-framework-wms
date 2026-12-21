@@ -18,7 +18,8 @@ class TestProductPackaging(ProductExportTestCommon):
         """Create a ready packaging of the test product, with the given values."""
         vals = {
             "product_id": self.product.id,
-            "uom_id": self.env.ref("uom.product_uom_dozen").id,
+            "name": "Test packaging",
+            "unece_code": "CT",
             "weight": 25.0,
         }
         vals.update(kwargs)
@@ -36,25 +37,16 @@ class TestProductPackaging(ProductExportTestCommon):
         packaging = self._create_packaging(weight=0)
         self.assertFalse(packaging.wms_ready_sync)
 
-    def test_unece_packaging_level_is_set_independently_of_uom(self):
-        """unece_packaging_level is a plain field, not derived from the UoM."""
+    def test_unece_packaging_level_is_set_independently_of_unit(self):
+        """unece_packaging_level is a plain field, not derived from the unit."""
         packaging = self._create_packaging(unece_packaging_level=2)
         self.assertEqual(packaging.unece_packaging_level, 2)
-        other_uom = self.env.ref("uom.product_uom_cm")
-        packaging.write({"uom_id": other_uom.id})
+        packaging.write({"unece_code": "PX"})
         self.assertEqual(packaging.unece_packaging_level, 2)
 
     def test_not_ready_sync_when_unece_code_missing(self):
-        """wms_ready_sync is False when the UoM has no UNECE code linked."""
-        uom_without_code = self.env["uom.uom"].create(
-            {
-                "name": "Test UoM without code",
-                "relative_factor": 1,
-                "relative_uom_id": self.env.ref("uom.product_uom_unit").id,
-            }
-        )
-        self.assertFalse(uom_without_code.unece_code)
-        packaging = self._create_packaging(uom_id=uom_without_code.id)
+        """wms_ready_sync is False when the packaging has no UNECE code."""
+        packaging = self._create_packaging(unece_code=False)
         self.assertFalse(packaging.wms_ready_sync)
 
     def test_ready_sync_recomputes_on_write(self):
@@ -74,13 +66,14 @@ class TestProductPackaging(ProductExportTestCommon):
         packaging.write({"weight": 50.0})
         self.assertEqual(packaging.weight, 50.0)
 
-    def test_exported_packaging_blocks_uom_change(self):
-        """Changing uom_id on a synced packaging raises UserError."""
+    def test_exported_packaging_blocks_unit_change(self):
+        """Changing unece_code on a synced packaging raises UserError."""
         packaging = self._create_packaging()
         packaging.write({"edi_exported_on": fields.Datetime.now()})
-        other_uom = self.env.ref("uom.product_uom_cm")
-        with self.assertRaisesRegex(UserError, r"Cannot change uom_id on packaging"):
-            packaging.write({"uom_id": other_uom.id})
+        with self.assertRaisesRegex(
+            UserError, r"Cannot change unece_code on packaging"
+        ):
+            packaging.write({"unece_code": "PX"})
 
     def test_exported_packaging_blocks_product_change(self):
         """Changing product_id on a synced packaging raises UserError."""
@@ -112,10 +105,9 @@ class TestProductPackaging(ProductExportTestCommon):
         # Admin unchecks synced
         packaging.write({"edi_exported_on": False})
         self.assertFalse(packaging.edi_exported_on)
-        # Now uom_id can be changed again
-        other_uom = self.env.ref("uom.product_uom_cm")
-        packaging.write({"uom_id": other_uom.id})
-        self.assertEqual(packaging.uom_id, other_uom)
+        # Now unece_code can be changed again
+        packaging.write({"unece_code": "PX"})
+        self.assertEqual(packaging.unece_code, "PX")
 
     def test_unsynced_packaging_can_be_modified(self):
         """An unsynced packaging can be freely modified."""

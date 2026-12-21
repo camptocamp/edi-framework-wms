@@ -57,7 +57,8 @@ class TestProductProductTrigger(ProductExportTestCommon):
                         0,
                         0,
                         {
-                            "uom_id": self.env.ref("uom.product_uom_millimeter").id,
+                            "name": "Test packaging",
+                            "unece_code": "MMT",
                             "weight": 8.0,
                         },
                     )
@@ -154,7 +155,8 @@ class TestProductProductTrigger(ProductExportTestCommon):
             "packaging_ids": [
                 Command.create(
                     {
-                        "uom_id": self.uom_mm.id,
+                        "name": "Test packaging",
+                        "unece_code": "MMT",
                         "weight": 8.0,
                     }
                 )

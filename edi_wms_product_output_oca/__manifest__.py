@@ -21,7 +21,7 @@
         # OCA/edi-framework-wms
         "edi_wms_oca",
         # OCA/product-attribute
-        "product_packaging",
+        "product_packaging_dimension",
     ],
     "data": [
         "data/edi_configuration_trigger.xml",

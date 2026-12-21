@@ -5,10 +5,13 @@ integration ships one for its exchange type: archive it, or archive its
 exchange type, to stop exporting the products.
 
 The WMS identifies every unit of measure by its UNECE code. Set the *UNECE
-Code* (`uom_unece`) of the units of measure used by the products and by their
-packagings, under *Inventory > Configuration > Units of Measure*. A packaging
-without it is not *WMS Ready*.
+Code* (`uom_unece`) of the units of measure used by the products, under
+*Inventory > Configuration > Units of Measure*.
+
+A packaging has no unit of measure of its own: set its *UNECE Code* by hand
+on the packaging (for example `CT` for a carton). A packaging without it is
+not *WMS Ready*.
 
 The *UNECE Packaging Level* (the level of the packaging in the hierarchy
 expected by the WMS: each, inner pack, case, pallet...) is set by hand on
-each packaging, independently of its unit of measure.
+each packaging, independently of its unit.
