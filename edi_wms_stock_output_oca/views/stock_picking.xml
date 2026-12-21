@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="view_picking_form" model="ir.ui.view">
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="edi_stock_oca.stock_picking_form_view" />
+        <field name="arch" type="xml">
+            <group name="edi_stock_group" position="inside">
+                <field
+                    name="edi_exported_on"
+                    groups="!edi_send_once_oca.group_edi_force_send_once"
+                />
+                <field
+                    name="edi_exported_on"
+                    groups="edi_send_once_oca.group_edi_force_send_once"
+                    readonly="0"
+                />
+            </group>
+        </field>
+    </record>
+</odoo>
