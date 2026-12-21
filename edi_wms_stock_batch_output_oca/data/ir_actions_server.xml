@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="ir_actions_server_edi_wms_export_batch" model="ir.actions.server">
+        <field name="name">EDI Export to WMS</field>
+        <field name="model_id" ref="stock_picking_batch.model_stock_picking_batch" />
+        <field
+            name="binding_model_id"
+            ref="stock_picking_batch.model_stock_picking_batch"
+        />
+        <field name="state">code</field>
+        <field name="code">records.action_edi_wms_export()</field>
+    </record>
+</odoo>
