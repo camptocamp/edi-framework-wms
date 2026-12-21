@@ -4,7 +4,7 @@
 {
     "name": "EDI WMS",
     "summary": "Base for the exchanges with a warehouse management system",
-    "version": "19.0.1.0.0",
+    "version": "18.0.1.0.0",
     "category": "EDI",
     "author": "Camptocamp, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/edi-framework-wms",
