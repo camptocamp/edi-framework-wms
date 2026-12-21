@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Copyright 2026 Camptocamp SA
+    License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <record id="product_normal_form_view" model="ir.ui.view">
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='barcode']" position="after">
+                <field
+                    name="edi_exported_on"
+                    readonly="1"
+                    groups="edi_send_once_oca.group_edi_force_send_once"
+                />
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_edi_send_once_reset"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-refresh"
+                    string="Reset WMS export"
+                    groups="edi_send_once_oca.group_edi_force_send_once"
+                    invisible="not edi_exported_on"
+                    confirm="The date of export of the product and of its packagings is reset and the fields frozen by the export are unlocked. The product is exported again once changed and ready. Continue?"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>
